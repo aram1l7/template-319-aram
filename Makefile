@@ -25,24 +25,23 @@ up: docker.up
 # Docker commands #
 ###################
 
-# Stop Docker Compose environment and remove all related containers.
+# Stop containers without removing persistent database data.
 #
 # Usage:
 #	make docker.down
 
 docker.down:
-	-docker compose down --rmi=local -v
+	docker compose down
 
 
-# Run Docker Compose environment.
+# Build and run the complete environment with two GraphQL gateway replicas.
 #
 # Usage:
 #	make docker.up [( [background=no]
 #	                | background=yes [log=(no|yes)] )]
 
-docker.up: docker.down
-	docker compose up --build \
-		$(if $(call eq,$(background),yes),-d,--abort-on-container-exit)
+docker.up:
+	docker compose up --build --scale app=2 $(if $(call eq,$(background),yes),-d,)
 ifeq ($(background),yes)
 ifeq ($(log),yes)
 	docker compose logs -f
